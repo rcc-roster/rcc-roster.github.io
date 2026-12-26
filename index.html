@@ -9,7 +9,7 @@
 <script>
 (function () {
   /* 入口：先用這台裝置存好的畫面，背景再向 Google 拿最新版。改版時只要更新 Apps Script，不用更新這個檔案。 */
-  var API = 'https://script.google.com/macros/s/AKfycbxdN_SVkWjxp3xG9tdCc3bu29PkVCPNl_0mFGmhunTOl-EwWhtiQlrsAE77E6vfii0i5A/exec', HEAD = '', KEY = 'roster-page', $ = function (i) { return document.getElementById(i); };
+  var API = 'https://script.google.com/macros/s/AKfycbxdN_SVkWjxp3xG9tdCc3bu29PkVCPNl_0mFGmhunTOl-EwWhtiQlrsAE77E6vfii0i5A/exec', HEAD = '', NS = '', KEY = NS + 'roster-page', $ = function (i) { return document.getElementById(i); };
   document.head.querySelectorAll('meta[name]:not([name=viewport]),link').forEach(function (e) { HEAD += e.outerHTML; });
   var get = function () { try { var x = JSON.parse(localStorage.getItem(KEY)); return x && x.v && x.html ? x : null; } catch (e) { return null; } };
   var put = function (x) { try { localStorage.setItem(KEY, JSON.stringify({ v: x.v, html: x.html })); return true; } catch (e) { return false; } };
@@ -22,12 +22,12 @@
     if (Date.now() - last < 36e5) return; last = Date.now();
     ask(ver).then(function (x) {
       if (!x.html || x.v === ver || !put(x)) return;
-      var again; try { again = sessionStorage.getItem('roster-re') === x.v; sessionStorage.setItem('roster-re', x.v); } catch (e) { again = true; }
+      var again; try { again = sessionStorage.getItem(NS + 'roster-re') === x.v; sessionStorage.setItem(NS + 'roster-re', x.v); } catch (e) { again = true; }
       if (!again && idle()) location.reload(); else { ver = x.v; tell(); }
     }).catch(function () { last = 0; });
   };
   var show = function (x) {
-    ver = x.v; window.ROSTER_API = API;
+    ver = x.v; window.ROSTER_API = API; window.ROSTER_NS = NS; window.ROSTER_TEST = true;
     var t = x.html.replace('<title>', function () { return HEAD + '<title>'; });
     document.open(); document.write(t); document.close();
   };
